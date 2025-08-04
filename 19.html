@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>音樂</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    body {
+      scroll-behavior: smooth;
+      background: linear-gradient(135deg, #f8f9fa 0%, #e3e6ff 100%);
+    }
+    section {
+      padding: 80px 0;
+    }
+    .offcanvas {
+      width: 250px;
+    }
+    /* 響應式 header cover */
+    .header-cover {
+      min-height: 380px;
+    }
+    @media (max-width: 991px) {
+      .header-cover {
+        min-height: 260px;
+      }
+      .header-cover h1 {
+        font-size: 2.1rem;
+      }
+      .header-cover p {
+        font-size: 1.1rem !important;
+      }
+    }
+    @media (max-width: 575px) {
+      .header-cover {
+        min-height: 160px;
+      }
+      .header-cover h1 {
+        font-size: 1.3rem;
+        margin-bottom: 0.5rem;
+      }
+      .header-cover p {
+        font-size: 0.9rem !important;
+      }
+    }
+    /* 響應式活動卡片 */
+    @media (max-width: 991px) {
+      .news-card {
+        padding: 1.2rem;
+      }
+    }
+    @media (max-width: 575px) {
+      .news-card {
+        padding: 0.7rem;
+        font-size: 0.95rem;
+      }
+      .news-card h4 {
+        font-size: 1.1rem;
+      }
+    }
+    /* 響應式樂器圖片 */
+    @media (max-width: 991px) {
+      .instrument-img {
+        height: 140px;
+      }
+    }
+    @media (max-width: 575px) {
+      .instrument-img {
+        height: 80px;
+      }
+    }
+    .float-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1055;
+      box-shadow: 0 4px 16px rgba(105,85,214,0.2);
+      animation: floatBtn 2s infinite alternate;
+    }
+    @keyframes floatBtn {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-8px); }
+    }
+    .instrument-img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      transition: transform 0.3s, box-shadow 0.3s;
+      box-shadow: 0 2px 12px rgba(105,85,214,0.10);
+      border-radius: 0.7rem 0.7rem 0 0;
+    }
+    .img-zoom:hover {
+      transform: scale(1.12);
+      box-shadow: 0 12px 32px rgba(105,85,214,0.22);
+      z-index: 2;
+    }
+    .instrument-card {
+      border-radius: 1rem;
+      box-shadow: 0 2px 16px rgba(105,85,214,0.10);
+      transition: box-shadow 0.3s, transform 0.2s;
+      background: linear-gradient(135deg, #f8f9fa 80%, #e3e6ff 100%);
+    }
+    .instrument-card:hover {
+      box-shadow: 0 8px 32px rgba(105,85,214,0.18);
+      transform: translateY(-4px) scale(1.03);
+      background: linear-gradient(135deg, #e3e6ff 80%, #f8f9fa 100%);
+    }
+    .btn-success {
+      background: linear-gradient(90deg, #6f86d6 0%, #48c6ef 100%);
+      border: none;
+      color: #fff;
+      transition: box-shadow 0.3s, transform 0.2s;
+    }
+    .btn-success:hover {
+      box-shadow: 0 4px 16px rgba(72,198,239,0.2);
+      transform: scale(1.05);
+      background: linear-gradient(90deg, #48c6ef 0%, #6f86d6 100%);
+    }
+    /* 樂器主區塊背景色 */
+    .bg-instruments-main {
+      background: linear-gradient(135deg, #f3f0ff 80%, #e6f7ff 100%);
+    }
+    /* AI音樂創作區塊淡紫色背景 */
+    .bg-ai-purple {
+      background: linear-gradient(135deg, #f3f0ff 80%, #e3e6ff 100%);
+    }
+    .news-card {
+      background: #fff;
+      border-radius: 1rem;
+      box-shadow: 0 2px 12px rgba(105,85,214,0.08);
+      padding: 2rem;
+      margin-bottom: 2rem;
+      transition: box-shadow 0.3s;
+    }
+    .news-card:hover {
+      box-shadow: 0 8px 32px rgba(105,85,214,0.18);
+    }
+    .form-control:focus {
+      border-color: #6f86d6;
+      box-shadow: 0 0 0 0.2rem rgba(111,134,214,.25);
+    }
+    /* 統一主標題視覺 */
+    .section-title {
+      color: #6955d6;
+      font-size: 2.5rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      margin-bottom: 2rem;
+      text-shadow: 0 2px 16px #e3e6ff;
+    }
+    @media (max-width: 991px) {
+      .section-title {
+        font-size: 2rem;
+        margin-bottom: 1.2rem;
+      }
+    }
+    @media (max-width: 575px) {
+      .section-title {
+        font-size: 1.3rem;
+        margin-bottom: 0.7rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand" href="#">🎵 音樂</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#navDrawer" aria-controls="navDrawer">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="#events">音樂展覽活動</a></li>
+        <li class="nav-item"><a class="nav-link" href="#exhibition-api">近期展覽活動</a></li>
+        <li class="nav-item"><a class="nav-link" href="#ai-yuri">AI音樂創作</a></li>
+        <li class="nav-item"><a class="nav-link" href="#instruments">樂器</a></li>
+        <li class="nav-item"><a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#loginModal">登入</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Header Cover Section -->
+<header class="header-cover position-relative d-flex align-items-center justify-content-center" style="min-height:380px; width:100%; overflow:hidden; margin-top:56px;">
+  <img src="./IMG/58.avif" alt="活動背景" style="width:100%; height:110%; object-fit:cover; filter:brightness(0.6); position:absolute; left:0; top:0; z-index:1;" />
+  <div class="position-relative text-white text-center w-100" style="z-index:2;">
+    <h1 class="display-3 fw-bold mb-3" style="text-shadow:0 2px 16px #333; letter-spacing:2px;">Music Event</h1>
+    <p class="lead mb-0" style="text-shadow:0 2px 8px #333; font-size:1.5rem;">現場精彩回顧，感受音樂魅力</p>
+  </div>
+</header>
+<!-- Events Section (moved to top) -->
+<section id="events" class="text-center">
+  <div class="container">
+    <h2 class="section-title mb-4" style="font-size:2.5rem;letter-spacing:2px;"><span class="me-2" style="font-size:2.2rem;">🎵</span>音樂活動展覽</h2>
+    <div class="row justify-content-center g-4">
+      <div class="col-md-4">
+        <div class="news-card">
+          <h4>2025 國際音樂節</h4>
+          <div class="mb-2">
+            <p class="fw-bold text-primary mb-1">2025澎湖國際音樂節</p>
+            <p>2025澎湖國際音樂節匯集國內外音樂家，於澎湖舉辦多場音樂演出、主題活動與文化交流。活動官網提供最新節目資訊、演出陣容與交通住宿指引，歡迎音樂愛好者參加。</p>
+            <a href="https://2025penghumusicfestival.com/" class="btn btn-outline-primary mb-2" target="_blank">澎湖音樂節官方網站</a>
+            <div class="ratio ratio-16x9 mb-2">
+              <iframe src="https://www.youtube.com/embed/HAudYx7BJwI" title="澎湖國際音樂節宣傳影片" allowfullscreen></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="news-card">
+          <h4>AI 音樂創作工作坊</h4>
+          <div class="mb-2">
+            <p>Zone Sound AI 音樂創作工作坊是一場專為音樂愛好者設計的線上直播活動，免費報名，主題涵蓋 AI 編曲、創作技巧與實作分享。參加者可學習最新 AI 音樂技術，並與業界講師互動交流。</p>
+            <p>活動中將介紹 AI 音樂創作流程，並搭配教學影片，幫助初學者快速上手。歡迎有興趣的朋友點擊下方連結深入了解：</p>
+            <a href="https://www.zonesoundcreative.com/ai_music_workshop/?utm_source=chatgpt.com" class="btn btn-outline-warning mb-2" target="_blank">Zone Sound AI 音樂工作坊</a>
+            <div class="ratio ratio-16x9 mb-2">
+              <iframe src="https://www.youtube.com/embed/-cqrRjgf-6o" title="AI音樂創作教學影片" allowfullscreen></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="news-card">
+          <h4>樂器體驗日</h4>
+          <div class="mb-2">
+            <p>9/12~9/13 台中草悟道，現場免費試彈各式樂器。</p>
+            <p class="fw-bold text-success mb-1">Unispace 樂器探索日</p>
+            <p>由 Unispace 藝術空間舉辦，現場提供多種樂器體驗，適合親子、音樂初學者及愛好者參加。活動包含樂器導覽、現場演奏與互動教學，歡迎預約參加。</p>
+            <a href="https://unispace-art.com.tw/news/open-day-instrument-exploration/?utm_source=chatgpt.com" class="btn btn-outline-success mb-2" target="_blank">Unispace 樂器探索日活動詳情</a>
+            <hr>
+            <p class="fw-bold text-warning mb-1">台北音樂展活動</p>
+            <p>台北音樂展匯集國內外知名品牌，展出最新樂器、音響設備及音樂科技。現場有專業講座、樂器試彈、音樂表演等豐富內容，適合音樂產業人士及愛好者參觀。</p>
+            <a href="https://tpe-musical.kje-event.com.tw/?utm_source=chatgpt.com" class="btn btn-outline-warning mb-2" target="_blank">台北音樂展活動詳情</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+</section>
+
+
+<!-- Drawer Offcanvas -->
+<div class="offcanvas offcanvas-start" tabindex="-1" id="navDrawer" aria-labelledby="navDrawerLabel">
+      
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AI創作 Yuri 區塊 -->
+
+<!-- 展覽活動資訊專區（API串接） -->
+
+<section id="exhibition-api" class="bg-light text-center py-5">
+
+  <div class="container">
+    <h2 class="section-title mb-4" style="font-size:2.5rem;letter-spacing:2px;"><span class="me-2" style="font-size:2.2rem;">🖼️</span>近期展覽活動</h2>
+    <div class="row g-4 align-items-stretch">
+      <!-- 左側：展覽活動卡片 -->
+      <div class="col-lg-8 col-12">
+        <div class="h-100 p-3 bg-white rounded-4 shadow-lg border" style="min-height:100%;">
+          <div id="exhibition-list" class="row justify-content-center g-4">
+            <!-- 展覽活動卡片將由JS動態插入 -->
+          </div>
+          <div id="exhibition-error" class="alert alert-danger d-none mt-4" role="alert">
+            展覽活動資料載入失敗，請稍後再試！
+          </div>
+        </div>
+      </div>
+      <!-- 右側：數據表格與折線圖 -->
+      <div class="col-lg-4 col-12">
+        <div class="h-100 d-flex flex-column justify-content-between bg-white rounded-4 shadow-lg border p-3" style="min-height:100%;">
+          <section id="city-exhibition-stats" class="text-center mb-3">
+            <h3 class="section-title mb-3" style="font-size:1.3rem;letter-spacing:1px;"><span class="me-2" style="font-size:1.2rem;">📊</span>台灣展覽活動數據</h3>
+            <div class="table-responsive">
+              <table class="table table-bordered table-striped align-middle mb-0" id="cityStatsTable">
+                <thead class="table-primary">
+                  <tr>
+                    <th>城市</th>
+                    <th>展覽活動數量</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- JS動態插入城市統計資料 -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <hr class="my-3">
+          <section id="city-exhibition-chart" class="text-center">
+            <div class="row justify-content-center">
+              <div class="col-12">
+                <canvas id="cityLineChart" height="120"></canvas>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- 分隔線與Banner，區隔展覽活動與AI音樂創作 -->
+<div class="container">
+</div>
+<section id="ai-yuri" class="bg-ai-purple text-center py-5">
+  <div class="container">
+    <h2 class="section-title mb-4" style="font-size:2.5rem;letter-spacing:2px;"><span class="me-2" style="font-size:2.2rem;">🎤</span>AI音樂創作</h2>
+    <div class="row justify-content-center">
+      <div class="col-lg-7">
+        <p class="lead" style="color:#6955d6; font-size:1.3rem;">探索AI虛擬歌手Yuri的創作魅力，感受音樂科技新世代！</p>
+        <div class="d-flex justify-content-center gap-3 mb-4">
+          <a href="https://tw.vidnoz.com/custom-avatar.html" class="btn btn-success btn-lg" target="_blank">探索 Vidnoz AI 虛擬化身</a>
+          <a href="https://edimakor.hitpaw.tw/" class="btn btn-success btn-lg" target="_blank">試用 HitPaw Edimakor</a>
+        </div>
+        <div class="ratio ratio-16x9 mb-3">
+          <iframe src="https://www.youtube.com/embed/u2ZamcIiKLo" title="AI歌手 Yuri" allowfullscreen></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<script>
+// 展覽活動API串接
+
+// 展覽活動API串接與城市統計
+
+// Chart.js CDN
+
+// Chart.js載入（確保可用）
+function loadChartJs(callback) {
+  if (window.Chart) {
+    callback();
+    return;
+  }
+  const script = document.createElement('script');
+  script.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
+  script.onload = callback;
+  document.head.appendChild(script);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  fetch('https://cloud.culture.tw/frontsite/trans/SearchShowAction.do?method=doFindTypeJ&category=6')
+    .then(res => res.json())
+    .then(data => {
+      const list = document.getElementById('exhibition-list');
+      const cityStats = {};
+      const majorCities = ['台北市','新北市','桃園市','台中市','台南市','高雄市','基隆市','新竹市','嘉義市'];
+      if (!Array.isArray(data) || data.length === 0) {
+        document.getElementById('exhibition-error').classList.remove('d-none');
+        return;
+      }
+      // 只顯示前8筆
+      data.slice(0,8).forEach(item => {
+        const title = item.title || '展覽名稱未提供';
+        const location = item.showInfo?.[0]?.location || '地點未提供';
+        const time = item.showInfo?.[0]?.time || '時間未提供';
+        const web = item.webSales || '';
+        const img = item.imageUrl || 'https://placehold.co/400x240?text=No+Image';
+        const card = document.createElement('div');
+        card.className = 'col-md-3';
+        card.innerHTML = `
+          <div class="card h-100 shadow-lg border-0">
+            <img src="${img}" class="card-img-top" alt="${title}" style="height:180px;object-fit:cover;">
+            <div class="card-body text-start">
+              <h5 class="card-title">${title}</h5>
+              <p class="card-text mb-1"><i class="bi bi-geo-alt"></i> ${location}</p>
+              <p class="card-text mb-2"><i class="bi bi-calendar-event"></i> ${time}</p>
+              ${web ? `<a href="${web}" class="btn btn-success btn-sm" target="_blank">官方連結</a>` : ''}
+            </div>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+      // 城市統計
+      data.forEach(item => {
+        const location = item.showInfo?.[0]?.location || '';
+        for (const city of majorCities) {
+          if (location.includes(city)) {
+            cityStats[city] = (cityStats[city] || 0) + 1;
+            break;
+          }
+        }
+      });
+      // 插入表格
+      const tableBody = document.querySelector('#cityStatsTable tbody');
+      tableBody.innerHTML = '';
+      majorCities.forEach(city => {
+        const count = cityStats[city] || 0;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${city}</td><td>${count}</td>`;
+        tableBody.appendChild(tr);
+      });
+      // 折線圖
+      loadChartJs(function() {
+        const ctx = document.getElementById('cityLineChart').getContext('2d');
+        new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: majorCities,
+            datasets: [{
+              label: '展覽活動數量',
+              data: majorCities.map(city => cityStats[city] || 0),
+              borderColor: '#6955d6',
+              backgroundColor: 'rgba(105,85,214,0.12)',
+              fill: true,
+              tension: 0.3,
+              pointBackgroundColor: '#6955d6',
+              pointBorderColor: '#6955d6',
+              pointRadius: 5,
+              pointHoverRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              legend: { display: false },
+              title: {
+                display: false
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: { stepSize: 1 }
+              }
+            }
+          }
+        });
+      });
+    })
+    .catch(() => {
+      document.getElementById('exhibition-error').classList.remove('d-none');
+    });
+});
+</script>
+</section>
+
+<!-- Instruments Section -->
+<section id="instruments"  style="background: linear-gradient(135deg, #ccc4ec 80%, #94cbe4 100%);"  class="bg-instruments-main text-center">
+  <div class="container">
+    <h2 class="section-title mb-4" style="font-size:2.5rem;letter-spacing:2px;"><span class="me-2" style="font-size:2.2rem;">🎵</span>樂器</h2>
+    <div class="row row-cols-1 row-cols-md-6 g-4 justify-content-center">
+      <!-- 吉他卡片 -->
+      <div class="col">
+        <div class="card h-100 shadow-lg instrument-card border-0">
+          <img src="https://plus.unsplash.com/premium_photo-1677168007169-397413a62498?q=80&w=880&auto=format&fit=crop&ixlib=rb-4.1.0" class="card-img-top instrument-img img-zoom" alt="吉他" style="height:180px;object-fit:cover;cursor:pointer;" data-bs-toggle="modal" data-bs-target="#guitarImgModal">
+          <div class="card-body text-start">
+            <h5 class="card-title">🎸 吉他</h5>
+            <p class="card-text">木質手感與豐富音色，適合初學與演奏。</p>
+            <div class="d-flex flex-row gap-2 mb-2">
+              <a href="https://shop.guitartogo-music.com/v2/official/SalePageCategory/552667?sortMode=Newest" class="btn btn-success" target="_blank">Guitar to Go</a>
+              <a href="https://www.myguitarfriend.com/" class="btn btn-success" target="_blank">吉他好朋友</a>
+            </div>
+          </div>
+          <div class="card-footer bg-light border-top instrument-event">
+            <h6 class="fw-bold text-success mb-2">吉他相關活動</h6>
+            <p class="mb-1">2025澎湖國際音樂節設有吉他專場，邀請國內外吉他演奏家同台交流。</p>
+            <a href="https://2025penghumusicfestival.com/" class="btn btn-outline-success btn-sm" target="_blank">澎湖音樂節官網</a>
+          </div>
+        </div>
+      </div>
+      <!-- 鋼琴卡片 -->
+      <div class="col">
+        <div class="card h-100 shadow-lg instrument-card border-0">
+          <img src="https://plus.unsplash.com/premium_photo-1677503296916-478a17317cc2?q=80&w=764&auto=format&fit=crop&ixlib=rb-4.1.0" class="card-img-top instrument-img img-zoom" alt="鋼琴" style="height:180px;object-fit:cover;cursor:pointer;" data-bs-toggle="modal" data-bs-target="#pianoImgModal">
+          <div class="card-body text-start">
+            <h5 class="card-title">🎹 鋼琴</h5>
+            <p class="card-text">結合傳統琴鍵與現代科技，提供卓越演奏體驗。</p>
+            <div class="d-flex flex-row gap-2 mb-2">
+              <a href="https://tw.yamaha.com/zh/products/musical_instruments/pianos/index.html" class="btn btn-success" target="_blank">YAMAHA 官方鋼琴館</a>
+            </div>
+          </div>
+          <div class="card-footer bg-light border-top instrument-event">
+            <h6 class="fw-bold text-success mb-2">鋼琴相關活動</h6>
+            <p class="mb-1">台北音樂展設有鋼琴展示與現場演奏，適合鋼琴愛好者參觀體驗。</p>
+            <a href="https://tpe-musical.kje-event.com.tw/" class="btn btn-outline-success btn-sm" target="_blank">台北音樂展官網</a>
+          </div>
+        </div>
+      </div>
+      <!-- 小提琴卡片 -->
+      <div class="col">
+        <div class="card h-100 shadow-lg instrument-card border-0">
+          <img src="https://images.unsplash.com/photo-1664520637539-676c9b027a61?q=80&w=686&auto=format&fit=crop&ixlib=rb-4.1.0" class="card-img-top instrument-img img-zoom" alt="小提琴" style="height:180px;object-fit:cover;cursor:pointer;" data-bs-toggle="modal" data-bs-target="#violinImgModal">
+          <div class="card-body text-start">
+            <h5 class="card-title">🎻 小提琴</h5>
+            <p class="card-text">由專業工匠打造，適合樂團與比賽使用。</p>
+            <div class="d-flex flex-row gap-2 mb-2">
+              <a href="https://www.ukestyle.com/product.php?lang=tw&tb=1&cid=171" class="btn btn-success" target="_blank">Uke Style</a>
+            </div>
+          </div>
+          <div class="card-footer bg-light border-top instrument-event">
+            <h6 class="fw-bold text-success mb-2">小提琴相關活動</h6>
+            <p class="mb-1">Unispace 樂器探索日提供小提琴體驗與現場教學，適合初學者參加。</p>
+            <a href="https://unispace-art.com.tw/news/open-day-instrument-exploration/" class="btn btn-outline-success btn-sm" target="_blank">Unispace 活動詳情</a>
+          </div>
+        </div>
+      </div>
+      <!-- 薩克斯風卡片 -->
+      <div class="col">
+        <div class="card h-100 shadow-lg instrument-card border-0">
+          <img src="./IMG/1.avif" class="card-img-top instrument-img img-zoom" alt="薩克斯風" style="height:180px;object-fit:cover;cursor:pointer;" data-bs-toggle="modal" data-bs-target="#saxImgModal">
+          <div class="card-body text-start">
+            <h5 class="card-title">🎷 薩克斯風</h5>
+            <p class="card-text">薩克斯風音色溫暖，適合爵士、流行、古典等多種風格。</p>
+            <div class="d-flex flex-row gap-2 mb-2">
+              <a href="https://www.saxmall.com.tw/" class="btn btn-success" target="_blank">SaxMall 薩克斯風專賣</a>
+            </div>
+          </div>
+          <div class="card-footer bg-light border-top instrument-event">
+            <h6 class="fw-bold text-success mb-2">薩克斯風相關活動</h6>
+            <p class="mb-1">台北音樂展設有薩克斯風展示與現場演奏，歡迎愛好者參加。</p>
+            <a href="https://tpe-musical.kje-event.com.tw/" class="btn btn-outline-success btn-sm" target="_blank">台北音樂展官網</a>
+          </div>
+        </div>
+      </div>
+      <!-- 鼓卡片 -->
+      <div class="col">
+        <div class="card h-100 shadow-lg instrument-card border-0">
+          <img src="./IMG/2.avif" class="card-img-top instrument-img img-zoom" alt="鼓" style="height:180px;object-fit:cover;cursor:pointer;" data-bs-toggle="modal" data-bs-target="#drumImgModal">
+          <div class="card-body text-start">
+            <h5 class="card-title">🥁 鼓</h5>
+            <p class="card-text">鼓組是樂團的節奏核心，適合搖滾、流行、爵士等多種音樂。</p>
+            <div class="d-flex flex-row gap-2 mb-2">
+              <a href="https://www.taiwandrum.com.tw/" class="btn btn-success" target="_blank">台灣鼓專賣</a>
+            </div>
+          </div>
+          <div class="card-footer bg-light border-top instrument-event">
+            <h6 class="fw-bold text-success mb-2">鼓組相關活動</h6>
+            <p class="mb-1">台北音樂展設有鼓組展示與現場演奏，適合鼓手現場體驗。</p>
+            <a href="https://tpe-musical.kje-event.com.tw/" class="btn btn-outline-success btn-sm" target="_blank">台北音樂展官網</a>
+          </div>
+        </div>
+      </div>
+      <!-- 長笛卡片 -->
+      <div class="col">
+        <div class="card h-100 shadow-lg instrument-card border-0">
+          <img src="./IMG/3.avif" class="card-img-top instrument-img img-zoom" alt="長笛" style="height:180px;object-fit:cover;cursor:pointer;" data-bs-toggle="modal" data-bs-target="#fluteImgModal">
+          <div class="card-body text-start">
+            <h5 class="card-title">🎶 長笛</h5>
+            <p class="card-text">長笛音色清亮，常見於管弦樂團及獨奏演出。</p>
+            <div class="d-flex flex-row gap-2 mb-2">
+              <a href="https://www.flute.com.tw/" class="btn btn-success" target="_blank">Flute.com.tw 長笛專賣</a>
+            </div>
+          </div>
+          <div class="card-footer bg-light border-top instrument-event">
+            <h6 class="fw-bold text-success mb-2">長笛相關活動</h6>
+            <p class="mb-1">台北音樂展設有長笛展示與現場演奏，適合長笛愛好者參觀。</p>
+            <a href="https://tpe-musical.kje-event.com.tw/" class="btn btn-outline-success btn-sm" target="_blank">台北音樂展官網</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- 樂器圖片放大 Modal -->
+    <div class="modal fade" id="guitarImgModal" tabindex="-1" aria-labelledby="guitarImgModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content bg-dark">
+          <div class="modal-header border-0">
+            <h5 class="modal-title text-white" id="guitarImgModalLabel">吉他圖片放大</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="關閉"></button>
+          </div>
+          <div class="modal-body text-center">
+            <img src="https://plus.unsplash.com/premium_photo-1677168007169-397413a62498?q=80&w=880&auto=format&fit=crop&ixlib=rb-4.1.0" alt="吉他" class="img-fluid rounded shadow-lg" style="max-height:70vh;object-fit:contain;">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal fade" id="pianoImgModal" tabindex="-1" aria-labelledby="pianoImgModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content bg-dark">
+          <div class="modal-header border-0">
+            <h5 class="modal-title text-white" id="pianoImgModalLabel">鋼琴圖片放大</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="關閉"></button>
+          </div>
+          <div class="modal-body text-center">
+            <img src="https://plus.unsplash.com/premium_photo-1677503296916-478a17317cc2?q=80&w=764&auto=format&fit=crop&ixlib=rb-4.1.0" alt="鋼琴" class="img-fluid rounded shadow-lg" style="max-height:70vh;object-fit:contain;">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal fade" id="violinImgModal" tabindex="-1" aria-labelledby="violinImgModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content bg-dark">
+          <div class="modal-header border-0">
+            <h5 class="modal-title text-white" id="violinImgModalLabel">小提琴圖片放大</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="關閉"></button>
+          </div>
+          <div class="modal-body text-center">
+            <img src="https://images.unsplash.com/photo-1664520637539-676c9b027a61?q=80&w=686&auto=format&fit=crop&ixlib=rb-4.1.0" alt="小提琴" class="img-fluid rounded shadow-lg" style="max-height:70vh;object-fit:contain;">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal fade" id="saxImgModal" tabindex="-1" aria-labelledby="saxImgModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content bg-dark">
+          <div class="modal-header border-0">
+            <h5 class="modal-title text-white" id="saxImgModalLabel">薩克斯風圖片放大</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="關閉"></button>
+          </div>
+          <div class="modal-body text-center">
+            <img src="./IMG/1.avif" alt="薩克斯風" class="img-fluid rounded shadow-lg" style="max-height:70vh;object-fit:contain;">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal fade" id="drumImgModal" tabindex="-1" aria-labelledby="drumImgModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content bg-dark">
+          <div class="modal-header border-0">
+            <h5 class="modal-title text-white" id="drumImgModalLabel">鼓圖片放大</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="關閉"></button>
+          </div>
+          <div class="modal-body text-center">
+            <img src="./IMG/2.avif" alt="鼓" class="img-fluid rounded shadow-lg" style="max-height:70vh;object-fit:contain;">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal fade" id="fluteImgModal" tabindex="-1" aria-labelledby="fluteImgModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content bg-dark">
+          <div class="modal-header border-0">
+            <h5 class="modal-title text-white" id="fluteImgModalLabel">長笛圖片放大</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="關閉"></button>
+          </div>
+          <div class="modal-body text-center">
+            <img src="./IMG/3.avif" alt="長笛" class="img-fluid rounded shadow-lg" style="max-height:70vh;object-fit:contain;">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Guitar Modal -->
+<div class="modal fade" id="guitarModal" tabindex="-1" aria-labelledby="guitarModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="guitarModalLabel">古典吉他</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+      </div>
+      <div class="modal-body text-center">
+        <img src="IMG/1.jpg" alt="古典吉他" class="img-fluid rounded mb-3" />
+                <img src="IMG/2.jpg" alt="古典吉他" class="img-fluid rounded mb-3" />
+        <p>木質手感與豐富音色，適合初學與演奏。</p>
+        <div class="mt-4">
+          <a href="https://shop.guitartogo-music.com/v2/official/SalePageCategory/552667?sortMode=Newest" class="btn btn-primary me-2" target="_blank">Guitar to Go</a>
+          <a href="https://www.myguitarfriend.com/" class="btn btn-secondary" target="_blank">吉他好朋友</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Piano Modal -->
+<div class="modal fade" id="pianoModal" tabindex="-1" aria-labelledby="pianoModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="pianoModalLabel">數位鋼琴</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+      </div>
+      <div class="modal-body text-center">
+        <img src="IMG/3.jpg" alt="數位鋼琴" class="img-fluid rounded mb-3" />
+        <p>結合傳統琴鍵與現代科技，提供卓越演奏體驗。</p>
+        <div class="mt-4">
+          <a href="https://tw.yamaha.com/zh/products/musical_instruments/pianos/index.html" class="btn btn-primary" target="_blank">YAMAHA 官方鋼琴館</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Violin Modal -->
+<div class="modal fade" id="violinModal" tabindex="-1" aria-labelledby="violinModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="violinModalLabel">手工小提琴</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+      </div>
+      <div class="modal-body text-center">
+        <img src="IMG/4.jpg" alt="手工小提琴" class="img-fluid rounded mb-3" />
+        <p>由專業工匠打造，適合樂團與比賽使用。</p>
+        <div class="mt-4">
+          <a href="https://www.ukestyle.com/product.php?lang=tw&tb=1&cid=171" class="btn btn-primary" target="_blank">Uke Style</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Saxophone Modal -->
+<div class="modal fade" id="saxModal" tabindex="-1" aria-labelledby="saxModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="saxModalLabel">薩克斯風</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+      </div>
+      <div class="modal-body text-center">
+        <p>薩克斯風音色溫暖，適合爵士、流行、古典等多種風格。</p>
+        <div class="mt-4">
+          <a href="https://www.saxmall.com.tw/" class="btn btn-primary" target="_blank">SaxMall 薩克斯風專賣</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Drum Modal -->
+<div class="modal fade" id="drumModal" tabindex="-1" aria-labelledby="drumModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="drumModalLabel">鼓</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+      </div>
+      <div class="modal-body text-center">
+        <p>鼓組是樂團的節奏核心，適合搖滾、流行、爵士等多種音樂。</p>
+        <div class="mt-4">
+          <a href="https://www.taiwandrum.com.tw/" class="btn btn-primary" target="_blank">台灣鼓專賣</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Flute Modal -->
+<div class="modal fade" id="fluteModal" tabindex="-1" aria-labelledby="fluteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="fluteModalLabel">長笛</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+      </div>
+      <div class="modal-body text-center">
+        <p>長笛音色清亮，常見於管弦樂團及獨奏演出。</p>
+        <div class="mt-4">
+          <a href="https://www.flute.com.tw/" class="btn btn-primary" target="_blank">Flute.com.tw 長笛專賣</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Login Modal -->
+<div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="loginModalLabel">登入帳號</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+      </div>
+      <div class="modal-body">
+        <form>
+          <div class="mb-3">
+            <label for="email" class="form-label">電子郵件</label>
+            <input type="email" class="form-control" id="email" placeholder="請輸入電子郵件" />
+          </div>
+          <div class="mb-3">
+            <label for="password" class="form-label">密碼</label>
+            <input type="password" class="form-control" id="password" placeholder="請輸入密碼" />
+          </div>
+          <button type="submit" class="btn btn-primary w-100">登入</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Floating Contact Button -->
+<button
+  type="button"
+  class="btn btn-danger float-btn"
+  data-bs-toggle="modal"
+  data-bs-target="#contactModal"
+  aria-label="聯絡我們"
+>
+  聯絡我們
+</button>
+
+<!-- Contact Modal -->
+<div class="modal fade" id="contactModal" tabindex="-1" aria-labelledby="contactModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="contactModalLabel">聯絡我們</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+      </div>
+      <div class="modal-body">
+        <form id="contactForm">
+          <div class="mb-3">
+            <label for="contactEmail" class="form-label">電子郵件</label>
+            <input type="email" class="form-control" id="contactEmail" placeholder="請輸入電子郵件" required />
+          </div>
+          <div class="mb-3">
+            <label for="contactMsg" class="form-label">訊息</label>
+            <textarea class="form-control" id="contactMsg" rows="3" placeholder="請輸入您的問題或建議" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">送出</button>
+        </form>
+        <div id="contactSuccess" class="alert alert-success mt-3 d-none" role="alert">
+          已成功送出，我們將盡快回覆您！
+        </div>
+        <hr />
+        <p class="mt-2">📧 service@melotone.com<br />📞 02-1234-5678</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap Script -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// 平滑滾動動畫（含dropdown）
+document.querySelectorAll('a.nav-link[href^="#"], a.dropdown-item[href^="#"]').forEach(function(link) {
+  link.addEventListener('click', function(e) {
+    var target = document.querySelector(this.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+});
+
+
+// 樂器收藏互動
+document.querySelectorAll('.btn-fav').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    const name = btn.getAttribute('data-instrument');
+    btn.classList.toggle('active');
+    if(btn.classList.contains('active')){
+      btn.innerHTML = '<i class="bi bi-heart-fill"></i> 已收藏';
+      btn.classList.remove('btn-outline-primary');
+      btn.classList.add('btn-danger');
+      btn.blur();
+      showFavToast(name + ' 已加入收藏');
+    }else{
+      btn.innerHTML = '<i class="bi bi-heart"></i> 收藏';
+      btn.classList.remove('btn-danger');
+      btn.classList.add('btn-outline-primary');
+      btn.blur();
+      showFavToast(name + ' 已移除收藏');
+    }
+  });
+});
+
+function showFavToast(msg){
+  let toastDiv = document.getElementById('favToast');
+  if(!toastDiv){
+    toastDiv = document.createElement('div');
+    toastDiv.id = 'favToast';
+    toastDiv.className = 'toast align-items-center text-bg-info border-0 position-fixed bottom-0 end-0 p-3';
+    toastDiv.style.zIndex = 1080;
+    toastDiv.innerHTML = `<div class="d-flex"><div class="toast-body">${msg}</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button></div>`;
+    document.body.appendChild(toastDiv);
+  }else{
+    toastDiv.querySelector('.toast-body').textContent = msg;
+  }
+  var toast = new bootstrap.Toast(toastDiv);
+  toast.show();
+}
+</script>
+<!-- Footer -->
+<footer class="bg-dark text-light py-4 mt-5">
+  <div class="container text-center">
+    <div class="mb-2">
+      <span>© 2025 Melotone 音樂一頁式網站</span>
+    </div>
+    <div class="mb-2">
+      <span>聯絡信箱：</span><a href="mailto:service@melotone.com" class="text-info">service@melotone.com</a>
+      <span class="mx-2">|</span>
+      <span>電話：02-1234-5678</span>
+    </div>
+    <div>
+      <a href="#" class="text-light mx-2"><i class="bi bi-facebook"></i> Facebook</a>
+      <a href="#" class="text-light mx-2"><i class="bi bi-instagram"></i> Instagram</a>
+      <a href="#" class="text-light mx-2"><i class="bi bi-youtube"></i> YouTube</a>
+    </div>
+  </div>
+</footer>
+<!-- Bootstrap Icons CDN -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+</body>
+</html>
